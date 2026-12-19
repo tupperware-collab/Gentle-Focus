@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4ff">
+<title>Gentle Focus — Big tasks in tiny steps</title>
+<style>
+:root{--ink:#282746;--muted:#77758e;--purple:#7868c9;--lav:#eeeaff;--teal:#dff4ef;--pink:#fff0f2;--gold:#fff5d9;--paper:#fff;--line:#e9e6f2;--shadow:0 12px 35px #34265d12}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f8f6ff,#f2faf8 60%,#fff8f2);font-family:Inter,ui-rounded,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+header{max-width:1100px;margin:auto;padding:25px 22px 10px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:1.22rem;letter-spacing:-.04em}.mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#8c7bdb,#5bb9aa);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 6px 15px #7868c944}
+.tag{font-size:.82rem;color:var(--muted)}
+nav{max-width:1100px;margin:8px auto 22px;padding:0 22px;display:flex;gap:8px;overflow:auto}
+.navbtn{white-space:nowrap;padding:10px 15px;border-radius:999px;background:#ffffffa8;color:#67647e;border:1px solid var(--line);font-weight:700}
+.navbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:0 22px 60px}
+.hero{padding:28px 0 20px}.eyebrow{color:var(--purple);font-size:.78rem;font-weight:850;text-transform:uppercase;letter-spacing:.12em}
+h1{font-size:clamp(2rem,5vw,3.35rem);line-height:1.06;letter-spacing:-.055em;margin:9px 0 12px;max-width:750px}
+.sub{color:var(--muted);font-size:1.05rem;line-height:1.6;max-width:650px}
+.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:25px;padding:22px;box-shadow:var(--shadow);margin:18px 0}
+label{font-weight:800;display:block;margin-bottom:9px}
+textarea,input{width:100%;border:1px solid #ded9ef;border-radius:15px;padding:14px 15px;background:#fff;color:var(--ink);outline:none}
+textarea:focus,input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7868c91c}
+textarea{min-height:85px;resize:vertical}
+.primary{background:var(--purple);color:white;border-radius:14px;padding:13px 19px;font-weight:800;box-shadow:0 7px 16px #7868c933}
+.secondary{background:var(--lav);color:#55499c;border-radius:12px;padding:10px 14px;font-weight:750}
+.soft{background:#f5f3fa;color:#55516d;border-radius:12px;padding:10px 13px;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.chip{padding:9px 12px;border-radius:999px;background:#f5f2ff;color:#5b5193;border:1px solid #e7e1fb;font-size:.9rem;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.task{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;text-align:left;color:var(--ink);font-weight:700;line-height:1.35;transition:.15s;min-height:55px}
+.task:hover,.task:focus{border-color:var(--purple);background:#faf8ff;transform:translateY(-1px)}
+.searchwrap{margin:16px 0 12px}.searchhint{font-size:.82rem;color:var(--muted);margin:7px 2px 0}.fallback-card{grid-column:1/-1;background:#f7f5ff;border:1px solid #ddd7fb;border-radius:16px;padding:16px;color:var(--ink)}.fallback-card p{margin:6px 0 12px;color:var(--muted);line-height:1.5}.fallback-card button{border:0;border-radius:12px;background:var(--purple);color:white;padding:12px 15px;font-weight:800;cursor:pointer}.modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.modebtn{padding:12px 10px;border:1px solid var(--line);border-radius:14px;background:#f8f7fc;color:#625d79;font-weight:800;text-align:left}.modebtn small{display:block;font-size:.75rem;font-weight:600;line-height:1.35;margin-top:4px;color:#89859b}.modebtn.active{border-color:var(--purple);background:#f0edff;color:#51439a;box-shadow:0 0 0 2px #7868c91a}.categorybar{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}
+.cat{white-space:nowrap;border-radius:999px;padding:9px 13px;background:#f3f1f8;color:#66627c;font-weight:750}
+.cat.active{background:#dff4ef;color:#28695e}
+.count{font-size:.8rem;color:var(--muted);margin-left:7px;font-weight:600}
+.step{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;margin:9px 0}
+.step input{width:21px;height:21px;margin-top:2px;accent-color:var(--purple)}
+.step.done .steptext{text-decoration:line-through;color:#9692a8}
+.steptext{flex:1;line-height:1.45}.stepnum{font-size:.75rem;font-weight:850;color:var(--purple);display:block;margin-bottom:3px}
+.progress{height:9px;background:#efedf5;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;background:linear-gradient(90deg,#8b7bd8,#61b9a8);width:0%;transition:.2s}
+.hidden{display:none!important}.notice{padding:14px 16px;border-radius:15px;background:var(--teal);color:#32675e;line-height:1.5}
+.breathcircle{width:190px;height:190px;border-radius:50%;margin:22px auto;background:radial-gradient(circle at 35% 30%,#fff,#dff4ef 58%,#d9d1fb);display:grid;place-items:center;box-shadow:0 0 0 18px #dff4ef66;color:#4c6670;font-weight:850;font-size:1.05rem}
+.breathcircle.animate{animation:breathe 8s ease-in-out infinite}@keyframes breathe{0%,100%{transform:scale(.82)}50%{transform:scale(1.08)}}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}.mood{padding:17px 8px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:750;color:var(--ink)}.mood span{display:block;font-size:1.8rem;margin-bottom:5px}
+footer{text-align:center;color:#918da4;font-size:.82rem;padding:10px 20px 30px}
+.help-fab{position:fixed;right:16px;bottom:16px;z-index:30;background:#8d334b;color:#fff;border:2px solid #fff;border-radius:999px;padding:13px 17px;font-weight:850;box-shadow:0 7px 24px #2d1b2940;max-width:calc(100vw - 32px)}.help-fab:focus-visible,.help-close:focus-visible,.help-link:focus-visible{outline:3px solid #f3c85b;outline-offset:3px}.help-backdrop{position:fixed;inset:0;z-index:40;background:#171326a8;display:none;align-items:center;justify-content:center;padding:18px}.help-backdrop.open{display:flex}.help-dialog{width:min(100%,540px);max-height:min(90vh,760px);overflow:auto;background:#fff;border-radius:22px;padding:23px;box-shadow:0 20px 70px #0004}.help-dialog h2{margin:0 38px 10px 0;font-size:1.55rem}.help-dialog p{line-height:1.55;color:#55516d}.help-close{float:right;border:0;background:#f1eff7;color:#35304f;border-radius:50%;width:38px;height:38px;font-size:1.25rem;font-weight:800}.help-options{display:grid;gap:10px;margin:17px 0}.help-link{display:block;text-decoration:none;text-align:center;border-radius:13px;padding:14px 15px;font-weight:850;background:#8d334b;color:#fff}.help-link.text{background:#eeeaff;color:#51439a}.help-link.chat{background:#dff4ef;color:#245f55}.help-note{font-size:.88rem;background:#fff5d9;padding:12px 14px;border-radius:13px;color:#5e4a1b!important}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.panel{padding:17px;border-radius:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.task{font-size:.88rem;padding:11px}.modebar{grid-template-columns:1fr}.hero{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><div class="mark">✦</div>Gentle Focus</div><div class="tag">Big tasks. Tiny steps. One moment at a time.</div></div><div class="tag">A little progress is still progress. ♡</div></header>
+<nav id="nav">
+<button class="navbtn active" data-page="steps">✦ Steps</button><button class="navbtn" data-page="life">☼ Life</button><button class="navbtn" data-page="breathe">◌ Breathe</button><button class="navbtn" data-page="mood">♡ Mood</button><button class="navbtn" data-page="checkin">☀ Check-in</button>
+</nav>
+<main>
+<section id="page-steps">
+<div class="hero"><div class="eyebrow">Your gentle starting point</div><h1>What feels like too much right now?</h1><div class="sub">Choose something from the library or tell me what’s on your mind. We’ll make it smaller, clearer, and easier to begin.</div></div>
+<div class="panel"><label for="taskInput">I need to…</label><textarea id="taskInput" placeholder="For example: clean my kitchen, get ready for work, make an appointment…"></textarea><div class="actions"><button class="primary" id="breakBtn">Break it down →</button><button class="soft" id="clearBtn">Clear</button></div><div class="quick"><button class="chip" data-task="Clean my kitchen">Clean my kitchen</button><button class="chip" data-task="Do the laundry">Do the laundry</button><button class="chip" data-task="Get ready for the day">Get ready for the day</button><button class="chip" data-task="Organize my paperwork">Organize paperwork</button></div></div>
+<div class="searchhint" style="text-align:center;font-weight:750;margin:12px 4px 14px">Can’t find the task you need help with? Try the others below!</div>
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0 0 5px;font-size:1.3rem">Pick a task to get started</h2><div class="tag">Hundreds of clickable ideas, organized by everyday life.</div></div><span class="count" id="taskCount">240+ ideas</span></div><div class="searchwrap"><label for="taskSearch">Search the everyday task library</label><input id="taskSearch" type="search" placeholder="Try: dishes, appointment, email, bedtime…" aria-describedby="taskSearchHint"><div class="searchhint" id="taskSearchHint">Search across every category, or browse the categories below. If your task is not listed, you can still create a plan for it.</div></div><div class="categorybar" id="categories"></div><div class="grid" id="taskGrid"></div></div>
+<div class="panel hidden" id="resultPanel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><div class="eyebrow">Your tiny-step plan</div><h2 id="planTitle" style="margin:5px 0">Let's begin</h2></div><button class="soft" id="newPlan">Start a new task</button></div><p class="tag" id="encourage">You only need to do the next small thing.</p><div style="font-weight:850;margin-top:17px">Choose the kind of help you need</div><div class="modebar" id="modeBar"><button class="modebtn active" data-mode="easy">Easy Mode<small>Just a few tiny actions</small></button><button class="modebtn" data-mode="detailed">Step-by-Step<small>More detailed guidance</small></button><button class="modebtn" data-mode="low">Low-Energy Mode<small>Do the minimum that helps</small></button></div><div class="progress"><div class="bar" id="progressBar"></div></div><div class="tag" id="progressText">0 of 0 steps complete</div><div id="stepList"></div><div class="actions"><button class="secondary" id="addStep">＋ Add my own step</button><button class="soft" id="copyPlan">Copy steps</button></div></div>
+</section>
+<section id="page-life" class="hidden"><div class="hero"><div class="eyebrow">Everyday support</div><h1>Life can feel like a lot.</h1><div class="sub">Choose a life area and start with one manageable action. You don't have to do everything today.</div></div><div class="panel"><div class="grid" id="lifeGrid"></div></div></section>
+<section id="page-breathe" class="hidden"><div class="hero"><div class="eyebrow">A pause, just for you</div><h1>Let's take one gentle breath.</h1><div class="sub">Follow the circle. Breathe in as it grows, and breathe out as it gets smaller. Stop whenever you need.</div></div><div class="panel" style="text-align:center"><div class="breathcircle" id="breathCircle">Ready?</div><div style="font-weight:800" id="breathText">A moment to reset</div><div class="tag" style="margin:8px 0 15px">Try a few comfortable rounds. No need to force your breathing.</div><button class="primary" id="breathBtn">Begin breathing</button><button class="soft" id="breathStop">Stop</button></div></section>
+<section id="page-mood" class="hidden"><div class="hero"><div class="eyebrow">No wrong answers</div><h1>How are you feeling right now?</h1><div class="sub">You don't need to explain it perfectly. Pick the closest feeling.</div></div><div class="panel"><div class="moods" id="moods"></div><div id="moodResponse" class="notice hidden" style="margin-top:16px"></div></div></section>
+<section id="page-checkin" class="hidden"><div class="hero"><div class="eyebrow">A small check-in</div><h1>What do you need today?</h1><div class="sub">A gentle check-in can help you choose what matters most right now.</div></div><div class="panel"><label>What is your energy like?</label><div class="quick" id="energy"><button class="chip">Running low</button><button class="chip">Somewhere in the middle</button><button class="chip">Plenty to give</button></div><label style="margin-top:20px">What would help most?</label><div class="quick" id="needs"><button class="chip">A clear next step</button><button class="chip">A little rest</button><button class="chip">Encouragement</button><button class="chip">Help getting organized</button><button class="chip">A quick reset</button></div><div id="checkResponse" class="notice hidden" style="margin-top:17px"></div></div></section>
+</main><button class="help-fab" id="crisisHelpBtn" aria-haspopup="dialog" aria-controls="crisisHelpDialog">Need help right now?</button>
+<div class="help-backdrop" id="crisisHelpDialog" role="dialog" aria-modal="true" aria-labelledby="crisisHelpTitle" aria-describedby="crisisHelpIntro">
+ <div class="help-dialog">
+  <button class="help-close" id="crisisHelpClose" aria-label="Close help options">×</button>
+  <div class="eyebrow">You deserve support</div>
+  <h2 id="crisisHelpTitle">If you’re thinking about suicide</h2>
+  <p id="crisisHelpIntro">I’m glad you reached this page. You don’t have to handle this moment alone. If you’re in the United States, the 988 Suicide &amp; Crisis Lifeline is free and available 24/7.</p>
+  <div class="help-options">
+   <a class="help-link" href="tel:988">Call 988</a>
+   <a class="help-link text" href="sms:988">Text 988</a>
+   <a class="help-link chat" href="https://988lifeline.org/chat/" target="_blank" rel="noopener noreferrer">Chat with 988 online</a>
+  </div>
+  <p><strong>If you might act on suicidal thoughts now, have already hurt yourself, or are in immediate danger:</strong> call 911 (U.S.) or go to the nearest emergency department. If possible, move away from anything you could use to hurt yourself and ask someone you trust to stay with you while you get help.</p>
+  <p class="help-note">If you’re outside the United States, contact your local emergency number or crisis service. Gentle Focus is not an emergency service and this page is not monitored.</p>
+ </div>
+</div>
+<footer>Gentle Focus · Made with care. You are allowed to go at your own pace.</footer>
+<script>
+const libraries = {
+"Home & cleaning":["Make my bed","Pick clothes up off the floor","Clear my nightstand","Tidy one bedroom surface","Put away clean clothes","Start a load of laundry","Move laundry to the dryer","Fold a small pile of laundry","Put laundry away","Wash a few dishes","Load the dishwasher","Unload the dishwasher","Wipe kitchen counters","Clean the kitchen sink","Clear the kitchen table","Sweep the kitchen floor","Vacuum one room","Mop a small area","Clean the bathroom sink","Wipe the bathroom mirror","Clean the toilet","Scrub the shower","Replace bathroom towels","Take out the trash","Empty small trash cans","Change my bedsheets","Dust one shelf","Declutter one drawer","Organize a closet shelf","Put shoes where they belong","Sort a pile of papers","Clean out the fridge","Throw away expired food","Wipe cabinet fronts","Tidy the living room","Put remote controls away","Water houseplants","Clean a window","Organize cleaning supplies","Do a 10-minute reset"],
+"Personal care":["Get out of bed","Brush my teeth","Wash my face","Take a shower","Wash my hair","Brush or style my hair","Get dressed","Choose an outfit","Put on comfortable clothes","Apply moisturizer","Take my prescribed medication","Refill my water bottle","Drink a glass of water","Make a simple snack","Prepare a simple meal","Eat something nourishing","Pack my bag","Gather my essentials","Trim my nails","Change into pajamas","Set out tomorrow's clothes","Do a quick stretch","Step outside for fresh air","Take a short walk","Schedule a haircut","Rest for ten minutes","Make time for a hobby","Do a simple skincare routine","Clean my glasses","Put on sunscreen","Prepare for bedtime","Unplug and wind down","Change my pillowcase","Check in with my body","Take a screen break","Make a cup of tea","Create a calming corner","Get ready to leave home","Refill personal care items","Plan a small self-care moment"],
+"Food & kitchen":["Plan one easy meal","Choose a dinner idea","Write a short grocery list","Check what food I have","Make a grocery order","Put groceries away","Prepare a quick breakfast","Pack a lunch","Make a sandwich","Wash some fruit","Chop one vegetable","Cook rice or pasta","Prepare a simple dinner","Defrost something safely","Check food expiration dates","Clean one fridge shelf","Wipe the microwave","Clean the stovetop","Wash a reusable water bottle","Fill ice trays","Organize pantry snacks","Put leftovers in containers","Label leftovers","Plan snacks for tomorrow","Set the table","Clear the table","Wash a cutting board","Find a simple recipe","Gather ingredients","Preheat the oven","Set a cooking timer","Make a shopping list","Check pantry staples","Restock paper towels","Restock dish soap","Pack food for work","Prepare a meal component","Freeze extra portions","Wash dishes after cooking","Reset the kitchen for tomorrow"],
+"Errands & appointments":["Make a doctor appointment","Schedule a dental visit","Call a service provider","Reply to an appointment message","Confirm an appointment","Write down questions for a visit","Find my insurance card","Gather appointment paperwork","Refill a prescription","Pick up an order","Return an online purchase","Drop off a package","Go to the post office","Get gas","Charge my car","Plan an errand route","Check store hours","Make a grocery run","Pick up household supplies","Go to the bank","Deposit a check","Return library books","Book a haircut","Schedule car maintenance","Check tire pressure","Renew a membership","Make a vet appointment","Pick up pet supplies","Prepare for an appointment","Put an appointment on my calendar","Find directions to an appointment","Gather keys and wallet","Pack an errand bag","Choose an errand time","Complete one quick errand","Ask someone for a ride","Reschedule an appointment","Follow up on a phone call","Find a local service","Make a short call","Put receipts in one place"],
+"Work & school":["Open my work or school task","Check today's priorities","Read one important email","Reply to one email","Sort urgent messages","Write a to-do list","Choose my first task","Open the document I need","Create a document outline","Write one paragraph","Review one page","Break a project into parts","Gather project materials","Prepare for a meeting","Write meeting questions","Join a meeting","Take a short work break","Organize my desktop","Name a digital file","Save my work","Submit an assignment","Check an assignment deadline","Study for ten minutes","Review a few notes","Read two pages","Make flashcards","Complete one practice question","Ask for clarification","Send a follow-up message","Plan tomorrow's work","Clean my workspace","Pack my work bag","Set up my study space","Start a timer for focus","Finish one small task","Proofread a short section","Upload a document","Print needed pages","Check my schedule","Prepare a presentation","Celebrate finishing a task"],
+"Money & paperwork":["Check my bank balance","Open one bill","Pay one bill","List upcoming bills","Check a payment due date","Create a simple budget","Review one subscription","Cancel an unused subscription","Gather tax documents","Sort mail into piles","Open important mail","File one document","Shred unneeded paperwork","Find a receipt","Save a digital receipt","Check a refund status","Make a savings goal","Move a small amount to savings","Review recent transactions","Organize financial folders","Update a contact detail","Check insurance paperwork","Compare a household expense","Make a list of debts","Prepare questions about a bill","Set aside paperwork for later","Scan a document","Rename a financial file","Find account information","Check a due date","Make a payment plan","Gather forms","Fill out one section of a form","Sign a document","Mail a form","Follow up on a claim","Review a statement","Organize warranties","Create a folder for receipts","Choose one money task"],
+"Digital & organization":["Clear my phone notifications","Delete a few screenshots","Organize phone photos","Back up important photos","Unsubscribe from one email","Delete junk email","Sort my inbox","Create an email folder","Update my phone apps","Update my computer","Clear my downloads folder","Organize desktop files","Rename a file","Back up a document","Clean my phone screen","Charge my devices","Find a saved password safely","Organize browser tabs","Bookmark a useful page","Clean up my contacts","Reply to a message","Send a message I've been putting off","Review my calendar","Add an event","Remove an old calendar event","Create a simple folder system","Organize one app","Delete an unused app","Check cloud storage","Save an important link","Create a notes list","Sort digital documents","Clear my computer trash","Set up a workspace","Find a missing file","Print a digital document","Scan a paper document","Review privacy settings","Organize downloads","Do a five-minute digital reset"],
+"Family & relationships":["Send a kind check-in text","Call a family member","Plan time together","Reply to a family message","Write a birthday message","Remember an upcoming birthday","Plan a simple family meal","Coordinate a pickup","Pack a family bag","Prepare for a school day","Check a school message","Sign a permission slip","Help with homework","Set out school clothes","Organize family paperwork","Plan a family activity","Make a grocery list for the household","Check in with my partner","Plan a quiet evening together","Arrange childcare","Prepare for a family appointment","Make a list of household needs","Share a schedule update","Put important dates in calendar","Choose a small thoughtful gesture","Take a family photo","Print a photo","Tidy a shared space","Plan a phone call","Ask for help with one task","Prepare a guest space","Send a thank-you message","Organize family photos","Check in with a friend","Make plans with someone","Write down a question to discuss","Set aside focused family time","Plan a low-key weekend","Reach out to someone I miss","Take one relationship step"],
+"Pets":["Feed my pet","Refresh the water bowl","Wash the water bowl","Wash food bowls","Scoop the litter box","Replace litter","Take my dog outside","Go for a short dog walk","Brush my pet","Check pet food supply","Make a pet food shopping list","Order pet food","Refill treat container","Wash pet bedding","Wash pet toys","Clean the pet area","Pick up pet waste","Schedule a vet appointment","Check vaccine records","Prepare questions for the vet","Give a prescribed pet medication","Clean the fish tank filter","Check aquarium temperature","Refresh pet habitat supplies","Trim pet nails if comfortable","Check collar and ID tag","Wash leash","Clean pet carrier","Pack a pet travel bag","Find a pet sitter","Plan pet care for travel","Check flea and tick supplies","Replace a worn pet toy","Spend ten minutes playing","Practice a simple training cue","Take a pet photo","Organize pet records","Check grooming needs","Clean the litter mat","Give my pet some attention"],
+"Getting out & travel":["Choose where I need to go","Check the weather","Choose comfortable clothes","Find my keys","Find my wallet","Charge my phone","Pack a water bottle","Pack a snack","Gather needed documents","Check my route","Check public transport times","Plan when to leave","Put on shoes","Lock the doors","Turn off lights","Check the stove is off","Take out the trash before leaving","Pack a work bag","Pack an overnight bag","Make a packing list","Choose travel clothes","Check my reservation","Confirm transportation","Download a ticket","Check in for a flight","Find my travel documents","Pack toiletries","Pack medication","Prepare a pet care plan","Set an out-of-office message","Tell someone my travel plan","Check the car fuel level","Put luggage by the door","Prepare a return-home reset","Unpack one bag","Put travel documents away","Sort travel receipts","Plan a rest stop","Choose one next travel task","Get out the door"],
+"Home admin & maintenance":["Check the mailbox","Sort incoming mail","Replace a light bulb","Check smoke alarm batteries","Change an air filter","Water outdoor plants","Sweep the porch","Tidy the entryway","Organize shoes by the door","Put tools away","Find a user manual","Check a warranty","Schedule a repair","Take a photo of a maintenance issue","Contact the landlord","Contact a repair person","Check household supplies","Restock toilet paper","Restock hand soap","Clean a drain cover","Wipe door handles","Clean light switches","Organize a utility drawer","Check laundry detergent","Make a home supply list","Put recycling out","Break down cardboard boxes","Clean a small spill","Tidy a storage shelf","Label a storage box","Sort one donation bag","Set aside items to donate","Check a delivery status","Bring packages inside","Open and sort packages","Put away one delivery","Prepare for a home service visit","Clear access to a repair area","Make a home maintenance note","Choose one home admin task"],
+"Creativity & personal goals":["Write for five minutes","Doodle on a page","Practice lettering","Take a creative photo","Choose a small craft","Gather art supplies","Set up a creative space","Work on one small project piece","Save an idea","Make an inspiration list","Read a chapter","Listen to a podcast","Practice an instrument","Learn one new skill","Watch one short tutorial","Write a journal entry","List three things I enjoy","Choose a weekly goal","Break a goal into steps","Spend ten minutes on a hobby","Plan a creative session","Make a simple mood board","Organize craft supplies","Choose a book to read","Write a short poem","Try a new recipe for fun","Sketch an idea","Create a playlist","Plan a relaxing activity","Take a nature photo","Start a small garden task","Practice a language for five minutes","Reflect on a recent win","Write down an idea","Make something imperfectly","Choose one thing to look forward to","Plan a personal project","Set a tiny milestone","Celebrate a little progress","Take a guilt-free break"]
+};
+const categories=Object.keys(libraries); let activeCategory=categories[0]; let currentSteps=[]; let currentTask=''; let currentMode='easy'; let breathTimer=null;
+const $=id=>document.getElementById(id);
+function showPage(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function renderCategories(){ $('categories').innerHTML='';categories.forEach(c=>{let b=document.createElement('button');b.className='cat'+(c===activeCategory?' active':'');b.textContent=c;b.onclick=()=>{activeCategory=c;renderCategories();renderTasks()};$('categories').append(b)})}
+function renderTasks(){
+ const query=$('taskSearch').value.trim();
+ const q=query.toLowerCase();
+ const items=(q?categories.flatMap(c=>libraries[c]):libraries[activeCategory]).filter(t=>t.toLowerCase().includes(q));
+ $('taskGrid').innerHTML='';
+ items.forEach(t=>{
+  let b=document.createElement('button');
+  b.className='task';b.textContent=t;b.onclick=()=>makePlan(t);
+  $('taskGrid').append(b);
+ });
+ $('taskCount').textContent=q?items.length+' matching tasks':libraries[activeCategory].length+' ideas in this group';
+ if(!items.length && query){
+  const card=document.createElement('div');
+  card.className='fallback-card';
+  const heading=document.createElement('strong');
+  heading.textContent="I couldn't find that exact task.";
+  const message=document.createElement('p');
+  message.textContent='That’s okay—you can still get help. I can make a starter plan for “'+query+'” using one of the three support styles below.';
+  const create=document.createElement('button');
+  create.type='button';
+  create.textContent='Create a plan for “'+query+'” →';
+  create.addEventListener('click',()=>makePlan(query));
+  card.append(heading,message,create);
+  $('taskGrid').append(card);
+ } else if(!items.length){
+  const p=document.createElement('p');
+  p.className='tag';p.textContent='No tasks are listed in this category yet.';
+  $('taskGrid').append(p);
+ }
+}
+renderCategories();renderTasks();$('taskSearch').addEventListener('input',renderTasks);
+function planFor(task,mode){
+ const t=task.toLowerCase();
+ const easy=[
+  'Take one slow breath. You are only choosing a starting point—not committing to finish everything.',
+  'Gather just the one or two things you need. It is okay if the rest stays where it is.',
+  'Work on the smallest visible part for five minutes, or less.',
+  'Pause and notice what changed. Decide whether you want one more tiny step.',
+  'If you are done for now, leave the next step somewhere easy to see. That counts.'
+ ];
+ const low=[
+  'Make this task easier before you begin: sit down, use what is already nearby, or ask for help if that is available.',
+  'Choose the one action that would make the biggest immediate difference.',
+  'Do only that action. You can leave the rest for another time.',
+  'Put anything you need for later in one visible place, if that would help.',
+  'Stop and give yourself credit. A minimum version is still a real version.'
+ ];
+ let detailed;
+ const rules=[
+  [/clean|tidy|declutter|organize|dust|vacuum|mop|sweep|wipe|scrub|laundry|dishes|bed|trash|litter|drawer|closet|room|bathroom|kitchen|fridge|floor|sink/ ,[
+   'Choose the exact area you are working on. Make it small enough to see the whole area at once.',
+   'Gather only the supplies for this area: a bag or basket, cloth, and the cleaner or tool you actually need.',
+   'Do a quick first pass: collect rubbish and put it in the bin. Do not sort every item yet.',
+   'Put obvious misplaced items into one basket or return them to their usual homes. If you are unsure, make a “decide later” pile.',
+   'Clear one surface or section so you have room to work. Finish that section before moving on.',
+   'Clean the area using the right method for the surface. Follow product labels, ventilate when needed, and never mix cleaning products.',
+   'Handle the floor or final details only if they are part of this task and you still have energy.',
+   'Return supplies, take out rubbish if needed, and choose one small reset that will make the area easier to use next time.'
+  ]],
+  [/appointment|schedule|call|phone|vet|doctor|dentist|haircut|repair|service provider|reschedule|insurance|bank/ ,[
+   'Decide exactly what you need: book, confirm, cancel, ask a question, or follow up.',
+   'Find the contact details or booking website. Check the official source if details may have changed.',
+   'Gather only the information you may be asked for, such as your availability or relevant reference number. Keep private information secure.',
+   'Write a one-sentence explanation of what you need before calling or messaging.',
+   'If calling feels hard, use this opener: “Hi, I’m calling because I need help with…”',
+   'Ask about available options, costs if relevant, and what you need to bring or do next.',
+   'Repeat the date, time, location, or next action to confirm you have it right.',
+   'Write the details somewhere you will find them and decide whether anyone needs an update.'
+  ]],
+  [/email|message|text|reply|inbox|mail|contact/ ,[
+   'Open the app or account and choose just one message. You do not need to clear the whole inbox.',
+   'Read the message once and identify what it is asking for, if anything.',
+   'Choose the purpose of your reply: answer, confirm, ask a question, say no, or let them know you need more time.',
+   'Write the main point in one or two plain sentences. It does not need to sound perfect.',
+   'Add any essential detail, such as a date or question. Leave out anything that is not needed.',
+   'Read it once to check the meaning and recipient.',
+   'Send it if you are ready, or save it as a draft with a clear reminder note outside the app.',
+   'Close the message and take a short pause before choosing another.'
+  ]],
+  [/bill|budget|money|payment|receipt|tax|paperwork|form|document|statement|subscription/ ,[
+   'Choose one document, bill, or account. Avoid opening several at once.',
+   'Check the sender or website is legitimate before sharing information or making a payment.',
+   'Find the key details: amount, due date, what it is for, and any action requested.',
+   'If something is unclear, write down the exact question rather than guessing.',
+   'Complete one next action, such as recording the due date, filing the paper, or reviewing the payment options.',
+   'Before submitting or paying, check the amount and details carefully.',
+   'Save a confirmation or receipt in a place you can find again.',
+   'Write down the next follow-up, if there is one. It is okay to handle only this one item today.'
+  ]],
+  [/meal|food|cook|grocery|snack|dinner|lunch|breakfast|recipe|kitchen|sandwich|pasta|rice/ ,[
+   'Choose a simple food option that matches your time, energy, and what you have available.',
+   'Check the recipe or basic instructions before you start, especially cooking times and temperatures.',
+   'Wash your hands and gather the ingredients and equipment you need.',
+   'Prepare the easiest ingredient first: open, rinse, measure, or chop one item.',
+   'Start the cooking step that takes the longest. Use a timer and stay nearby when heat is on.',
+   'Add the remaining ingredients in a manageable order, checking that food is cooked safely.',
+   'Serve or pack the food. Refrigerate perishable leftovers promptly.',
+   'Wash or soak one item and leave the rest for a later reset if needed.'
+  ]],
+  [/work|study|assignment|project|presentation|meeting|write|read|school|deadline|practice/ ,[
+   'Open the task materials and read the instructions once. Identify what is actually required.',
+   'Write down what “finished enough for this session” would look like.',
+   'Break the work into a first action that takes ten minutes or less.',
+   'Gather only the information or tools needed for that first action.',
+   'Work on the first piece without trying to perfect it. Leave a note where you stopped.',
+   'Check the requirements and make one useful correction or addition.',
+   'Save your work and confirm it is stored in the right place.',
+   'Choose the next action or schedule a realistic time to return.'
+  ]],
+  [/pet|dog|cat|animal|fish|aquarium/ ,[
+   'Check your pet and their space first for anything urgent or unusual.',
+   'Gather the supplies for the care task and check the product or care instructions.',
+   'Provide fresh, appropriate food or water if that is part of the task.',
+   'Clean or refresh one part of the pet area using pet-safe products and methods.',
+   'Complete the requested care step. Follow veterinary instructions for medication or health needs.',
+   'Check that your pet has a safe, comfortable place and anything they need nearby.',
+   'Put supplies away and note anything running low.',
+   'Give your pet calm attention if they enjoy it.'
+  ]],
+  [/pack|travel|trip|leave|errand|drive|out the door|bag|flight/ ,[
+   'Confirm where you are going and what time you need to be there.',
+   'Check the route, travel time, weather, and any booking or ticket details.',
+   'Gather essentials: phone, keys, wallet, and any required documents or medication.',
+   'Pack task-specific items using a short list. Put each item directly into the bag.',
+   'Check practical needs such as water, a snack, transport fare, or fuel.',
+   'Get dressed and put shoes and outerwear near the exit.',
+   'Do a final check of the home or space you are leaving, where relevant.',
+   'Leave with enough time for the journey, allowing a little buffer if possible.'
+  ]],
+  [/shower|teeth|hair|dress|bedtime|self-care|skincare|ready|hygiene|nails/ ,[
+   'Choose the version that feels manageable today. You do not need to complete every possible routine.',
+   'Put the items you need within reach before starting.',
+   'Begin with one basic care step, such as washing, brushing, or changing clothes.',
+   'Move to the next step only when you are ready. Sit down for parts that are easier seated.',
+   'Choose comfortable clothing or prepare the space for rest.',
+   'Put used items away or leave them together for later.',
+   'Check whether there is one essential thing you still need before moving on.',
+   'Stop when you feel ready enough. “Good enough” is allowed.'
+  ]]
+ ];
+ for(const [re,steps] of rules){if(re.test(t)){detailed=steps;break}}
+ if(!detailed){detailed=[
+  'Read the task name and decide what a useful result would look like today.',
+  'Choose a small, specific place or part to begin with.',
+  'Gather the information, supplies, or tools you need. Leave extras aside.',
+  'Do the first action slowly, following any instructions that apply.',
+  'Check what has changed and identify the next smallest action.',
+  'Complete one more part if you have the capacity. It is okay to pause.',
+  'Put away or save anything you used so you can return easily.',
+  'Decide whether the task is complete, partly complete, or ready for another session.'
+ ]}
+ if(mode==='easy')return easy;
+ if(mode==='low')return low;
+ return detailed;
+}
+function makePlan(task){
+ currentTask=task;currentMode='easy';$('taskInput').value=task;
+ document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='easy'));
+ currentSteps=planFor(task,currentMode).map(s=>({text:s,done:false}));
+ $('planTitle').textContent=task;
+ $('encourage').textContent='Choose Easy Mode, Step-by-Step, or Low-Energy Mode. You can switch approaches whenever you like.';
+ $('resultPanel').classList.remove('hidden');
+ renderSteps();
+ $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.modebtn').forEach(b=>b.addEventListener('click',()=>{currentMode=b.dataset.mode;document.querySelectorAll('.modebtn').forEach(x=>x.classList.toggle('active',x===b));currentSteps=planFor(currentTask,currentMode).map(s=>({text:s,done:false}));renderSteps()}));
+function renderSteps(){$('stepList').innerHTML='';currentSteps.forEach((s,i)=>{let row=document.createElement('div');row.className='step'+(s.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=s.done;cb.setAttribute('aria-label','Mark step complete');cb.onchange=()=>{s.done=cb.checked;renderSteps()};let content=document.createElement('div');content.className='steptext';let n=document.createElement('span');n.className='stepnum';n.textContent='STEP '+(i+1);let txt=document.createElement('span');txt.textContent=s.text;content.append(n,txt);row.append(cb,content);$('stepList').append(row)});let done=currentSteps.filter(s=>s.done).length;$('progressBar').style.width=(done/currentSteps.length*100)+'%';$('progressText').textContent=done+' of '+currentSteps.length+' steps complete';$('encourage').textContent=done===currentSteps.length?'You did it! Look at what you accomplished. ♡':'One step at a time. You can pause whenever you need.'}
+$('breakBtn').onclick=()=>{let t=$('taskInput').value.trim();if(t)makePlan(t);else $('taskInput').focus()};
+$('clearBtn').onclick=()=>{$('taskInput').value='';$('taskInput').focus()};
+document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>makePlan(b.dataset.task));
+$('newPlan').onclick=()=>{$('resultPanel').classList.add('hidden');$('taskInput').value='';$('taskInput').focus()};
+$('addStep').onclick=()=>{let t=prompt('What is one small step you want to add?');if(t&&t.trim()){currentSteps.push({text:t.trim(),done:false});renderSteps()}};
+$('copyPlan').onclick=async()=>{let text=$('planTitle').textContent+'\n'+currentSteps.map((s,i)=>(s.done?'✓ ':'□ ')+(i+1)+'. '+s.text).join('\n');try{await navigator.clipboard.writeText(text);$('copyPlan').textContent='Copied!';setTimeout(()=>$('copyPlan').textContent='Copy steps',1500)}catch(e){alert(text)}};
+const lifeItems=["Get ready for the day","Make a simple meal","Reset one room","Handle one phone call","Sort today's priorities","Prepare to leave home","Take care of a pet","Make a small money plan","Tidy my digital space","Plan a restful evening","Get one errand done","Make an appointment"];
+lifeItems.forEach(t=>{let b=document.createElement('button');b.className='task';b.textContent='♡  '+t;b.onclick=()=>{showPage('steps');makePlan(t)};$('lifeGrid').append(b)});
+const moodList=[["😊","Good"],["🙂","Okay"],["😐","Meh"],["😟","Anxious"],["😢","Sad"],["😣","Overwhelmed"],["😴","Tired"],["😤","Frustrated"],["🥰","Grateful"],["🤔","Unsure"]];
+moodList.forEach(([e,t])=>{let b=document.createElement('button');b.className='mood';b.innerHTML='<span>'+e+'</span>'+t;b.onclick=()=>{$('moodResponse').classList.remove('hidden');$('moodResponse').textContent=t==='Overwhelmed'?'That is a lot to carry. You do not have to solve everything now. Choose one tiny thing—or take a pause.':t+' is welcome here. You do not have to change how you feel before taking care of yourself.'};$('moods').append(b)});
+function chooseGroup(id){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.style.outline='');b.style.outline='2px solid #7868c9';updateCheckin()})}
+function updateCheckin(){let a=$('energy').querySelector('button[style*="outline"]')?.textContent;let n=$('needs').querySelector('button[style*="outline"]')?.textContent;if(a||n){$('checkResponse').classList.remove('hidden');$('checkResponse').textContent='Thanks for checking in. '+(a?'Your energy: '+a.toLowerCase()+'. ':'')+(n?'You might need: '+n.toLowerCase()+'. ':'')+'Choose one gentle next step, and let the rest wait.'}}
+chooseGroup('energy');chooseGroup('needs');
+$('breathBtn').onclick=()=>{if(breathTimer)return;$('breathCircle').classList.add('animate');let inhale=true;$('breathCircle').textContent='Breathe in';$('breathText').textContent='Slowly breathe in…';breathTimer=setInterval(()=>{inhale=!inhale;$('breathCircle').textContent=inhale?'Breathe in':'Breathe out';$('breathText').textContent=inhale?'Slowly breathe in…':'Gently breathe out…'},4000)};
+$('breathStop').onclick=()=>{clearInterval(breathTimer);breathTimer=null;$('breathCircle').classList.remove('animate');$('breathCircle').textContent='Ready?';$('breathText').textContent='A moment to reset'};
+
+const crisisDialog=$('crisisHelpDialog');
+$('crisisHelpBtn').addEventListener('click',()=>{crisisDialog.classList.add('open');$('crisisHelpClose').focus()});
+function closeCrisisHelp(){crisisDialog.classList.remove('open');$('crisisHelpBtn').focus()}
+$('crisisHelpClose').addEventListener('click',closeCrisisHelp);
+crisisDialog.addEventListener('click',e=>{if(e.target===crisisDialog)closeCrisisHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&crisisDialog.classList.contains('open'))closeCrisisHelp()});
+</script></body></html>
